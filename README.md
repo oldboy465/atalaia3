@@ -28,6 +28,8 @@
 [![WiFi](https://img.shields.io/badge/Wi--Fi-SoftAP%20No--Sleep-F59E0B?style=for-the-badge&logo=wi-fi&logoColor=white)](https://en.wikipedia.org/wiki/Wi-Fi)
 [![NonBlocking](https://img.shields.io/badge/Loop-100%25%20Non--Blocking-10B981?style=for-the-badge)](https://github.com/oldboy465/atalaia3)
 
+[![Demo ao Vivo](https://img.shields.io/badge/DEMO%20AO%20VIVO-Abrir%20Dashboard%20Interativo-10B981?style=for-the-badge&logo=githubpages&logoColor=white)](https://oldboy465.github.io/atalaia3/)
+
 [Visao Geral](#visao-geral) • [Componentes](#lista-de-componentes-do-hardware) • [Esquema MQ](#esquema-eletrico-dos-sensores-mq) • [Arquitetura](#arquitetura-do-repositorio) • [Operacao](#operacao-local-wi-fi-e-usb-serial) • [Compilacao](#compilacao-e-upload)
 
 </div>

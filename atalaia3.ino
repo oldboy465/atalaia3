@@ -593,7 +593,8 @@ void updateSolarScan(unsigned long now) {
   }
   if (now - scanStepMs < SCAN_SETTLE_MS) return;
 
-  int val = readSolarAvg();
+  readSolarAvg();
+  int val = lastSolarMv; // Usa mV calibrado (evita zona morta do analogRead bruto)
   if (val > curBestSolar) { curBestSolar = val; curBestAngle = scanAngle; }
 
   bool done = false;
@@ -606,7 +607,7 @@ void updateSolarScan(unsigned long now) {
     setServoAngle(bestAngle);
     scanState = SCAN_IDLE;
 
-    if (bestSolar <= 20) {
+    if (bestSolar <= 155) { // Piso ADC sem luz direta (~142 mV)
       // Evita travar em 0.0 graus por 15 min quando sem luz / sinal baixo
       sameAngleCnt = 0;
       isResting15m = false;
