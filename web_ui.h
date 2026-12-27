@@ -824,7 +824,8 @@ function renderAll() {
     $("val_"+c.key).textContent = `${fmt(v,dec)}${unit}`;
     if (c.isAdc) {
       const vp = (v/4095)*VREF * getFactor(c.key);
-      $("sub_"+c.key).textContent = `${fmt((v/4095)*100,1)}% • ${fmt(vp,2)} V`;
+      const mvTxt = (c.key === "solar" && Number.isFinite(last.solar_mv)) ? `${fmt(last.solar_mv,0)} mV` : `${fmt(vp,2)} V`;
+      $("sub_"+c.key).textContent = `${fmt((v/4095)*100,1)}% • ${mvTxt}`;
       $("bar_"+c.key).style.width = `${Math.max(0,Math.min(100,(v/4095)*100))}%`;
     } else {
       const loR = Number.isFinite(c.minR) ? c.minR : 0;
@@ -1186,6 +1187,7 @@ function pushObj(o) {
     ms: Number(o.ms ?? Date.now()),
     mq135: Number(o.mq135 ?? 0), mq2: Number(o.mq2 ?? 0), mq3: Number(o.mq3 ?? 0),
     solar: Number(o.solar ?? 0),
+    solar_mv: toNumOrNaN(o.solar_mv),
     dht_ok: o.dht_ok !== undefined ? Number(o.dht_ok) : (Number.isFinite(t)&&Number.isFinite(h)?1:0),
     temp:t, hum:h, hi:hi,
     servo: toNumOrNaN(o.servo),
@@ -1323,7 +1325,7 @@ function sendServoAngle(ang, forceNow=false) {
   const now = performance.now();
   if (forceNow || now - srvLastSend >= 45) {
     srvLastSend = now;
-    sendCmd({ cmd:"servo", angle:clamped });
+    sendCmd({ cmd:"servo", angle:clamped }, "angle=" + clamped.toFixed(1));
   }
 }
 
@@ -1417,10 +1419,10 @@ function renderServoUI() {
   $("srvSlider").oninput = e => sendServoAngle(parseFloat(e.target.value), false);
   $("srvSlider").onchange = e => sendServoAngle(parseFloat(e.target.value), true);
   $("btnSrvApply").onclick = () => sendServoAngle(parseFloat($("srvInput").value) || 0, true);
-  $("btnModeAuto").onclick = () => sendCmd({ cmd:"mode", val:"auto" });
-  $("btnModeManual").onclick = () => sendCmd({ cmd:"mode", val:"manual" });
-  $("btnScanNow").onclick = () => sendCmd({ cmd:"scan" });
-  if ($("btnSrvInt")) $("btnSrvInt").onclick = () => { const s = Math.max(3, Math.min(3600, Math.round(parseFloat($("srvInterval").value) || 15))); $("srvInterval").value = s; sendCmd({ cmd:"interval", sec:s }); };
+  $("btnModeAuto").onclick = () => sendCmd({ cmd:"mode", val:"auto" }, "mode=auto");
+  $("btnModeManual").onclick = () => sendCmd({ cmd:"mode", val:"manual" }, "mode=manual");
+  $("btnScanNow").onclick = () => sendCmd({ cmd:"scan" }, "scan=1");
+  if ($("btnSrvInt")) $("btnSrvInt").onclick = () => { const s = Math.max(3, Math.min(3600, Math.round(parseFloat($("srvInterval").value) || 15))); $("srvInterval").value = s; sendCmd({ cmd:"interval", sec:s }, "interval=" + s); };
   document.querySelectorAll("[data-step]").forEach(b => {
     b.onclick = () => sendServoAngle(srvCmdAngle + parseFloat(b.dataset.step), true);
   });

@@ -45,11 +45,11 @@ const uint8_t LED1_DUTY_PULSE  = 255;   // Brilho forte (100%) no pulso de colet
 const unsigned long LED1_PULSE_MS = 80; // Duracao rapida do pulso (nao bloqueante)
 
 // ===== INTERVALOS (MS) =====
-const unsigned long SERIAL_INTERVAL_MS = 500;
+const unsigned long SERIAL_INTERVAL_MS = 2000; // 0.5 Hz: alinhado ao DHT22/BMP180
 const unsigned long DHT_INTERVAL_MS    = 2000;
 const unsigned long SCAN_SETTLE_MS     = 140;
 const float         SCAN_STEP_DEG      = 10.0f;
-const int           SOLAR_AVG_SAMPLES  = 8;
+const int           SOLAR_AVG_SAMPLES  = 16;
 
 unsigned long rescanIntervalMs = 15000; // Configuravel em segundos (3..3600)
 const unsigned long REST_INTERVAL_MS = 900000UL; // 15 min apos 3 angulos iguais
@@ -142,6 +142,7 @@ int lastMq135 = 0;
 int lastMq2   = 0;
 int lastMq3   = 0;
 int lastSolar = 0;
+int lastSolarMv = 0;
 
 TrackerMode trackerMode = MODE_AUTO;
 ScanState   scanState   = SCAN_IDLE;
@@ -527,10 +528,13 @@ void setServoAngle(float angleDeg) {
 
 int readSolarAvg() {
   long sum = 0;
+  long sumMv = 0;
   for (int i = 0; i < SOLAR_AVG_SAMPLES; i++) {
     sum += analogRead(PIN_SOLAR);
-    delayMicroseconds(250);
+    sumMv += analogReadMilliVolts(PIN_SOLAR);
+    delayMicroseconds(150);
   }
+  lastSolarMv = (int)(sumMv / SOLAR_AVG_SAMPLES);
   return (int)(sum / SOLAR_AVG_SAMPLES);
 }
 
@@ -602,7 +606,11 @@ void updateSolarScan(unsigned long now) {
     setServoAngle(bestAngle);
     scanState = SCAN_IDLE;
 
-    if (fabsf(bestAngle - lastBestAngle) < 0.1f) {
+    if (bestSolar <= 20) {
+      // Evita travar em 0.0 graus por 15 min quando sem luz / sinal baixo
+      sameAngleCnt = 0;
+      isResting15m = false;
+    } else if (fabsf(bestAngle - lastBestAngle) < 0.1f) {
       sameAngleCnt++;
     } else {
       lastBestAngle = bestAngle;
@@ -676,8 +684,8 @@ String buildTelemetryJson(unsigned long now) {
   if (!isnan(lastTempOf))         snprintf(sOf, sizeof(sOf), "%.2f", lastTempOf);    else strcpy(sOf, "null");
 
   snprintf(buf, sizeof(buf),
-    "{\"ms\":%lu,\"mq135\":%d,\"mq2\":%d,\"mq3\":%d,\"solar\":%d,\"dht_ok\":%d,\"bmp_ok\":%d,\"temp\":%s,\"temp_dht\":%s,\"temp_bmp\":%s,\"hum\":%s,\"hi\":%s,\"press_hpa\":%s,\"alt_m\":%s,\"wifi_sta\":%u,\"led1\":%d,\"led2\":%d,\"buzz\":%d,\"servo\":%.1f,\"servo_us\":%d,\"mode\":\"%s\",\"scanning\":%d,\"best_ang\":%.1f,\"best_sol\":%d,\"next_scan_s\":%.1f,\"scan_interval_s\":%d,\"log_n\":%u,\"log_batch\":%u,\"log_flushes\":%u,\"log_max\":%u,\"log_rot\":%u,\"log_drop\":%lu,\"same_cnt\":%u,\"resting15m\":%d}",
-    now, lastMq135, lastMq2, lastMq3, lastSolar, dhtOk ? 1 : 0, bmpOk ? 1 : 0,
+    "{\"ms\":%lu,\"mq135\":%d,\"mq2\":%d,\"mq3\":%d,\"solar\":%d,\"solar_mv\":%d,\"dht_ok\":%d,\"bmp_ok\":%d,\"temp\":%s,\"temp_dht\":%s,\"temp_bmp\":%s,\"hum\":%s,\"hi\":%s,\"press_hpa\":%s,\"alt_m\":%s,\"wifi_sta\":%u,\"led1\":%d,\"led2\":%d,\"buzz\":%d,\"servo\":%.1f,\"servo_us\":%d,\"mode\":\"%s\",\"scanning\":%d,\"best_ang\":%.1f,\"best_sol\":%d,\"next_scan_s\":%.1f,\"scan_interval_s\":%d,\"log_n\":%u,\"log_batch\":%u,\"log_flushes\":%u,\"log_max\":%u,\"log_rot\":%u,\"log_drop\":%lu,\"same_cnt\":%u,\"resting15m\":%d}",
+    now, lastMq135, lastMq2, lastMq3, lastSolar, lastSolarMv, dhtOk ? 1 : 0, bmpOk ? 1 : 0,
     sOf, sTemp, sBmpT, sHum, sHi, sPress, sAlt, wifiClients, led1WifiOn ? 1 : 0, led2Active ? 1 : 0, buzzerEn ? 1 : 0,
     currentAngle, currentUs, modeStr, scanning, bestAngle, bestSolar, nextScanInMs / 1000.0f, intervalS,
     logCount, batchCount, batchFlushes, LOG_MAX_SAMPLES, logRotates, (unsigned long)logDropped, sameAngleCnt, isResting15m ? 1 : 0
