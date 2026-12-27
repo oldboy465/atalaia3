@@ -1,0 +1,18 @@
+# Backups e temporarios
+*.bak
+*.bak_*
+backups/
+estruturas/
+*.log
+*.tmp
+
+# Dados exportados localmente
+*.csv
+*.xlsx
+
+# Python / VS Code / SO
+__pycache__/
+*.pyc
+.vscode/
+.DS_Store
+Thumbs.db
