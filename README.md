@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:020617,50:0284c7,100:38bdf8&height=230&section=header&text=ATALAIA%203&fontSize=80&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Esta%C3%A7%C3%A3o%20Aut%C3%B4noma%20de%20Monitoramento%20Ambiental%2C%20Gases%2C%20Barometria%20%26%20Rastreador%20Solar&descAlignY=60&descSize=17" width="100%" alt="ATALAIA 3 Header"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:020617,50:0284c7,100:38bdf8&height=230&section=header&text=ATALAIA%203&fontSize=80&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Esta%C3%A7%C3%A3o%20Aut%C3%B4noma%20de%20Monitoramento%20Ambiental%2C%20Gases%2C%20Barometria%20%26%20Rastreador%20Solar&descAlignY=60&descSize=17" width="100%"/>
 
 [![Demo ao Vivo](https://img.shields.io/badge/DEMO%20AO%20VIVO-Abrir%20Dashboard%20Interativo-10B981?style=for-the-badge&logo=githubpages&logoColor=white)](https://oldboy465.github.io/atalaia3/demo.html)
 
